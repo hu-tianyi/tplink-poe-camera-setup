@@ -1,56 +1,56 @@
-# 四台 TP-Link PoE 相机接入新路由器
+# Set up four TP-Link PoE cameras on a new router
 
-[下载技能 ZIP](https://raw.githubusercontent.com/hu-tianyi/tplink-poe-camera-setup/main/downloads/tplink-poe-camera-setup.zip) · [English guide](README.en.md) · [直接阅读现场指南](skills/tplink-poe-camera-setup/SKILL.md)
+[Download the skill ZIP](https://raw.githubusercontent.com/hu-tianyi/tplink-poe-camera-setup/main/downloads/tplink-poe-camera-setup.zip) · [Field guide](skills/tplink-poe-camera-setup/SKILL.md)
 
-这份技能带你把四台 **TP-Link TL-IPC341P-W2.8** 接到同一台 **STEAMEMO PoE+ 交换机**，在新路由器下找出每台的 IP，并确认四路画面各自对应哪个机位。你可以在接线前先试用技能，到了现场再用真实租约和画面填写登记表。
+Use this skill when moving four **TP-Link TL-IPC341P-W2.8** cameras and a **STEAMEMO PoE+ switch** to a new LAN. It helps you match each wired MAC address to its IP, keep that address stable, and prove which physical camera produces each RTSP stream. The package includes an English field guide, a four-row inventory sheet and an optional local preview tool.
 
-| 你用的工具 | 拿到 ZIP 后怎么做 | 怎样开始 |
+| Where you use the skill | How to install | How to invoke |
 | --- | --- | --- |
-| Claude 网页版或桌面版聊天 | 直接上传 ZIP 并启用 | 在聊天中用自然语言点名技能 |
-| Codex | 将 ZIP 解压到项目的 `.agents/skills/` | 输入 `$tplink-poe-camera-setup` |
-| Claude Code | 将 ZIP 解压到项目的 `.claude/skills/` | 输入 `/tplink-poe-camera-setup` |
+| Claude on the web or in the desktop chat app | Upload the ZIP and enable the skill | Mention the skill by name in a chat |
+| Codex | Extract the ZIP into `.agents/skills/` in your project | `$tplink-poe-camera-setup` |
+| Claude Code | Extract the ZIP into `.claude/skills/` in your project | `/tplink-poe-camera-setup` |
 
-## Claude 网页版或桌面版聊天
+## Claude web or desktop chat
 
-1. 用页首的**下载技能 ZIP**链接保存 `tplink-poe-camera-setup.zip`，保留压缩格式。GitHub 的 **Code → Download ZIP** 会下载整个源码仓库，Claude 上传框使用的是页首的技能包。
-2. 打开 Claude 左侧的 **Customize → Skills**，选择 **+ → Create skill → Upload a skill**，选中下载的文件。[Claude 官方导入说明](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
-3. 在技能列表启用 **tplink-poe-camera-setup**，开一个新对话。用下面这句试一下。
+1. Save **tplink-poe-camera-setup.zip** using the download link above. Keep it zipped for upload. GitHub’s **Code → Download ZIP** contains the entire source repository. Use the dedicated skill ZIP for this step.
+2. In Claude, open **Customize → Skills → + → Create skill → Upload a skill** and choose the file. Enable **tplink-poe-camera-setup** in the list. [Claude’s import guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+3. Start a new chat and try this prompt.
 
-   > 请用 tplink-poe-camera-setup 帮我准备四台相机的空白登记表，并告诉我 CAM-01 的网线接哪里。我还没有接相机。
+   > Use tplink-poe-camera-setup to give me a blank four-camera inventory in English and tell me where to plug in CAM-01. The cameras are still unplugged.
 
-   你应当看到四个机位编号和第一台的接线步骤。到现场后，在能访问相机局域网的电脑上打开路由器、VLC 或预览脚本，密码只在本地界面输入。
+   Expect four camera IDs and wiring instructions for the first camera. On site, use a computer on the camera LAN to inspect leases and view the streams. Enter camera passwords in the local player, browser, or terminal.
 
-## Codex 与 Claude Code 本地安装
+## Codex and Claude Code
 
-1. 打开准备调试相机的项目文件夹，按下表选择一个安装目录。目录不存在时先创建。跨项目使用时，可以选择个人目录。
+1. Pick an installation directory. For a project installation, open the folder where you intend to run the assistant.
 
-   | 工具 | 当前项目 | 当前用户的所有项目 |
+   | Tool | Current project | All projects for your user |
    | --- | --- | --- |
    | Codex | `.agents/skills/` | `~/.agents/skills/` |
    | Claude Code | `.claude/skills/` | `~/.claude/skills/` |
 
-2. 解压页首的 ZIP，将整个 **tplink-poe-camera-setup** 文件夹放入所选目录。已经克隆仓库的用户可以直接复制仓库中的 `skills/tplink-poe-camera-setup/`。文件夹里的 `assets/`、`references/` 和 `scripts/` 要一起保留。
-3. 核对项目里的入口文件应为 `.agents/skills/tplink-poe-camera-setup/SKILL.md`（Codex）或 `.claude/skills/tplink-poe-camera-setup/SKILL.md`（Claude Code）。在**同一项目**开一个新会话，分别尝试下面对应的一行。
+2. Create the directory if needed. Extract the ZIP into it, keeping the entire **tplink-poe-camera-setup** folder together. If you already cloned this repository, copy `skills/tplink-poe-camera-setup/` into the chosen directory. The CSV, troubleshooting notes, and preview tool are inside that folder.
+3. Check the entry point. In a Codex project it is `.agents/skills/tplink-poe-camera-setup/SKILL.md`. In a Claude Code project it is `.claude/skills/tplink-poe-camera-setup/SKILL.md`. Start a new session in that project and use the prompt for your tool.
 
    **Codex**
 
    ```text
-   $tplink-poe-camera-setup 路由器换了。先带我确认新 LAN 的网段，再接 CAM-01。
+   $tplink-poe-camera-setup Walk me through finding the new LAN subnet and connecting CAM-01.
    ```
 
    **Claude Code**
 
    ```text
-   /tplink-poe-camera-setup 带我从 CAM-01 开始，告诉我去哪里找这台的有线 MAC 和 DHCP 租约。
+   /tplink-poe-camera-setup Start with CAM-01. How do I match the wired MAC label to a DHCP lease?
    ```
 
-   Codex 可以在输入框键入 `$` 查找技能，Claude Code 可以键入 `/` 查找命令。[Codex 技能目录](https://developers.openai.com/codex/skills/) · [Claude Code 技能目录](https://code.claude.com/docs/en/skills)
+   Type `$` in Codex or `/` in Claude Code to find the installed skill. [Codex skills](https://developers.openai.com/codex/skills/) · [Claude Code skills](https://code.claude.com/docs/en/skills)
 
-### 用终端解压
+### Extract from a terminal
 
-也可以在**目标项目根目录**运行以下命令。示例假定 ZIP 在 Downloads 中。第一行默认选 Codex，使用 Claude Code 时改为 `.claude/skills`。
+Run the commands in your target project's root. They assume the ZIP is in Downloads. The first line selects Codex. For Claude Code, set the directory to `.claude/skills`.
 
-**macOS 或 Linux**
+**macOS or Linux**
 
 ```sh
 skills_dir=".agents/skills"
@@ -68,19 +68,19 @@ Expand-Archive -LiteralPath (Join-Path $HOME "Downloads/tplink-poe-camera-setup.
 Test-Path (Join-Path $skillsDir "tplink-poe-camera-setup/SKILL.md")
 ```
 
-最后一行在 macOS/Linux 显示入口文件，在 Windows 返回 `True`。更新已有版本时，先把旧技能文件夹移到技能目录之外备份，再解压新版。现场填写的登记表请单独保存。
+The last line prints the file path on macOS/Linux or returns `True` on Windows. To update, move the old copy outside the skills directory before extracting the new one. Keep your completed site inventory separately.
 
-## 到现场后
+## At the camera bench
 
-1. 交换机的一个 **Uplink** 接新路由器的 **LAN** 口，调试电脑接另一个 Uplink 或路由器空闲 LAN 口。先只把 **CAM-01** 接入 PoE 供电口，记录机身、网线和端口的对应关系。[完整接线与配置步骤](skills/tplink-poe-camera-setup/SKILL.md)
-2. 复制四行空表到现场工作目录。按有线 MAC 确认租约，逐台登录或激活并登记地址。旧相机还在原静态网段时，按排查指南处理这一台。[四机登记表](skills/tplink-poe-camera-setup/assets/camera-inventory.csv) · [查找旧 IP 和处理地址冲突](skills/tplink-poe-camera-setup/references/troubleshooting.md)
-3. 用 VLC 预览，或按说明使用随包的 Python 工具验证首帧。四路同时显示后，依次在镜头前移动写有机位编号的纸卡，确认每个动作都出现在对应窗口。[Python 预览工具说明](skills/tplink-poe-camera-setup/references/python-preview.md)
+1. Connect one switch **Uplink** to a **LAN** port on the router. Connect the setup computer to the other uplink or a spare router LAN port. Start with only **CAM-01** on a powered PoE port. [Wiring and setup guide](skills/tplink-poe-camera-setup/SKILL.md)
+2. Make a local copy of the four-row inventory. Label both ends of the cable, match each camera’s wired MAC to a lease, and record the actual address. The recovery guide covers a camera that still has a static IP from the previous LAN. [Inventory template](skills/tplink-poe-camera-setup/assets/camera-inventory.csv) · [Address recovery](skills/tplink-poe-camera-setup/references/troubleshooting.md)
+3. Open the feeds in VLC, or use the optional Python tool to check the first decoded frame. With four feeds playing simultaneously, move a numbered card in front of each lens and verify it moves in the expected window. [Preview tool instructions](skills/tplink-poe-camera-setup/references/python-preview.md)
 
-## 导入遇到问题
+## Import troubleshooting
 
-| 现象 | 检查方法 |
+| Symptom | What to check |
 | --- | --- |
-| Claude 提示 ZIP 结构错误 | 打开压缩包，第一层应只有 `tplink-poe-camera-setup/`，下一层即可看到 `SKILL.md`。重新下载页首的技能包即可。[Claude 打包格式](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) |
-| Claude 里找不到上传入口 | 查看设置中是否启用了代码执行与文件创建。团队或企业工作区还可能需要管理员开启自定义技能。[Claude 设置说明](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
-| 本地找不到技能 | 核对上面的完整入口路径，尤其是解压后多出一层同名文件夹的情况。在安装技能的项目中重新打开会话。 |
-| 已导入，现场还没有画面 | 导入后先核对相机供电、电脑所在网段、实际租约和设备账号，再用 VLC 或随包工具查看实时画面。[现场排查](skills/tplink-poe-camera-setup/references/troubleshooting.md) |
+| Claude rejects the ZIP | The archive should open to one folder named `tplink-poe-camera-setup/`, with `SKILL.md` directly inside. Use the skill download at the top of this page. [Claude packaging format](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) |
+| Claude has no upload option | Check that code execution and file creation are enabled. A team or enterprise administrator may also need to enable custom skills. [Claude settings](https://support.claude.com/en/articles/12512180-use-skills-in-claude) |
+| The local skill is missing | Verify the full path above. Look for an extra folder introduced during extraction, then reopen the assistant in the project where you installed the skill. |
+| The skill opens but a feed is offline | Check the PoE and link lights, computer subnet, camera lease, and local device account. Open the stream on a computer with access to the camera LAN. [Field troubleshooting](skills/tplink-poe-camera-setup/references/troubleshooting.md) |

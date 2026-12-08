@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+.camera-venv/
+snapshots/
+camera-inventory.local.csv

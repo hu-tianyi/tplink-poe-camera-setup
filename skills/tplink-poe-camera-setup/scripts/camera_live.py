@@ -16,44 +16,44 @@ from urllib.parse import quote
 def positive_float(value):
     number = float(value)
     if not 0 < number <= 3600:
-        raise argparse.ArgumentTypeError("请输入大于 0、至多 3600 的秒数")
+        raise argparse.ArgumentTypeError("Enter a number of seconds greater than 0 and at most 3600.")
     return number
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="在 Mac 上显示网络相机的 RTSP 实时画面")
-    parser.add_argument("host", help="相机 IP 地址或主机名（不要包含 rtsp:// 或密码）")
-    parser.add_argument("--port", type=int, default=554, help="RTSP 端口，默认 554")
-    parser.add_argument("--username", default="admin", help="相机账号，默认 admin")
-    parser.add_argument("--path", default="/stream1", help="RTSP 路径，默认 /stream1")
-    parser.add_argument("--no-auth", action="store_true", help="尝试无需账号密码的取流")
-    parser.add_argument("--check", action="store_true", help="解码第一帧后退出，不打开窗口")
-    parser.add_argument("--snapshot", type=Path, help="将第一帧保存为指定图片（可与 --check 配合）")
-    parser.add_argument("--timeout", type=positive_float, default=20, help="等待首帧的总时限，默认 20 秒")
-    parser.add_argument("--open-timeout", type=positive_float, default=5, help="单次连接时限，默认 5 秒")
-    parser.add_argument("--read-timeout", type=positive_float, default=5, help="单次读帧时限，默认 5 秒")
-    parser.add_argument("--retries", type=int, default=3, help="连续连接/读帧失败的最大次数，默认 3")
+    parser = argparse.ArgumentParser(description="Preview a live camera stream over RTSP.")
+    parser.add_argument("host", help="Camera IP address or hostname")
+    parser.add_argument("--port", type=int, default=554, help="RTSP port (default 554)")
+    parser.add_argument("--username", default="admin", help="Local camera username (default admin)")
+    parser.add_argument("--path", default="/stream1", help="RTSP path (default /stream1)")
+    parser.add_argument("--no-auth", action="store_true", help="Open a stream configured for anonymous access")
+    parser.add_argument("--check", action="store_true", help="Decode one frame and exit")
+    parser.add_argument("--snapshot", type=Path, help="Save the first frame to an image file (works with --check)")
+    parser.add_argument("--timeout", type=positive_float, default=20, help="Maximum seconds to wait for the first frame (default 20)")
+    parser.add_argument("--open-timeout", type=positive_float, default=5, help="Connection timeout in seconds per attempt (default 5)")
+    parser.add_argument("--read-timeout", type=positive_float, default=5, help="Read timeout in seconds per frame (default 5)")
+    parser.add_argument("--retries", type=int, default=3, help="Maximum consecutive connection or read failures (default 3)")
     parser.add_argument("--decode-threads", type=int, default=1,
-                        help="解码线程数，默认 1 以减少帧缓冲；0 恢复 OpenCV 自动选择")
+                        help="Decoder threads (default 1 for lower buffering, 0 for automatic)")
     parser.add_argument("--compare", action="store_true",
-                        help="同一码流并排比较：左侧旧版自动线程，右侧新版单线程；只需输入一次密码")
+                        help="Compare one stream with automatic and single-thread decoding side by side")
     args = parser.parse_args(argv)
     if not args.host or re.search(r"[\s/@?#]", args.host):
-        parser.error("host 只接受 IP 地址或主机名")
+        parser.error("Enter just an IP address or hostname for host.")
     if not 1 <= args.port <= 65535:
-        parser.error("端口应在 1–65535 之间")
+        parser.error("Port must be in the range 1–65535.")
     if not args.path.startswith("/") or re.search(r"[\s#]", args.path):
-        parser.error("RTSP 路径须以 / 开头，不能有空白或 #")
+        parser.error("Start the RTSP path with / and omit whitespace and #.")
     if args.retries < 1:
-        parser.error("--retries 至少为 1")
+        parser.error("--retries must be at least 1.")
     if not 0 <= args.decode_threads <= 64:
-        parser.error("--decode-threads 应在 0–64 之间")
+        parser.error("--decode-threads must be in the range 0–64.")
     if args.compare and (args.check or args.snapshot):
-        parser.error("--compare 用于实时对照，不能与 --check 或 --snapshot 同时使用")
+        parser.error("Use --compare by itself for live comparisons.")
     if not args.no_auth and not args.username:
-        parser.error("使用认证时账号不能为空")
+        parser.error("Supply a username for an authenticated stream.")
     if args.snapshot and args.snapshot.suffix.lower() not in (".png", ".jpg", ".jpeg", ".bmp"):
-        parser.error("截图文件扩展名使用 .png、.jpg、.jpeg 或 .bmp")
+        parser.error("Use a .png, .jpg, .jpeg or .bmp extension for the snapshot.")
     return args
 
 
@@ -148,9 +148,9 @@ class LatestFrame:
                     self.set_state("reconnecting")
                     self.stop.wait(1)
             if not self.stop.is_set():
-                self.set_state("failed", "无法取得画面：请检查相机 IP、账号密码、RTSP 是否开启及取流路径。")
+                self.set_state("failed", "Could not obtain video. Check the camera IP, local credentials, RTSP service and stream path.")
         except Exception:
-            self.set_state("failed", "视频读取失败。请检查 OpenCV 安装及相机编码配置。")
+            self.set_state("failed", "Video read failed. Check OpenCV and the camera encoding settings.")
 
     def close(self):
         self.stop.set()
@@ -165,8 +165,8 @@ def run(args, cv, url):
     first_frame = True
     deadline = time.monotonic() + args.timeout
     reader.start()
-    print("正在连接相机 {}:{} …".format(args.host, args.port), flush=True)
-    print("取流路径：{}；解码线程设置：{}。".format(args.path, args.decode_threads), flush=True)
+    print("Connecting to camera {}:{} ...".format(args.host, args.port), flush=True)
+    print("Stream path {} | Decoder threads {}".format(args.path, args.decode_threads), flush=True)
     try:
         while True:
             frame, sequence, received_at, state, failure = reader.snapshot()
@@ -175,26 +175,26 @@ def run(args, cv, url):
                 return 1
             if frame is None:
                 if time.monotonic() >= deadline:
-                    print("等待首帧超时。请先确认相机与 Mac 处于可互通的网段。", file=sys.stderr)
+                    print("Timed out waiting for the first frame. Check the network path from this computer to the camera.", file=sys.stderr)
                     return 1
                 time.sleep(0.03)
                 continue
             if first_frame:
                 height, width = frame.shape[:2]
-                print("已解码画面：{} × {}。".format(width, height), flush=True)
-                print("视频参数：{}".format(reader.stream_info()), flush=True)
+                print("Decoded frame {} × {}.".format(width, height), flush=True)
+                print("Video parameters {}".format(reader.stream_info()), flush=True)
                 if args.snapshot:
                     args.snapshot.parent.mkdir(parents=True, exist_ok=True)
                     if not cv.imwrite(str(args.snapshot), frame):
-                        print("截图保存失败。", file=sys.stderr)
+                        print("Could not save the snapshot.", file=sys.stderr)
                         return 1
-                    print("截图已保存：{}".format(args.snapshot.resolve()), flush=True)
+                    print("Saved snapshot to {}".format(args.snapshot.resolve()), flush=True)
                 if args.check:
                     return 0
                 cv.namedWindow(window, cv.WINDOW_NORMAL)
                 cv.resizeWindow(window, min(width, 1280), min(height, round(1280 * height / width)))
                 window_created = True
-                print("实时窗口已打开，按 Q、Esc、关闭窗口或在终端按 Ctrl-C 退出。", flush=True)
+                print("Live preview is open. Press Q or Esc, close the window, or use Ctrl-C to quit.", flush=True)
                 first_frame = False
             age = time.monotonic() - received_at
             if sequence != seen or state != "live" or age > 2:
@@ -211,10 +211,10 @@ def run(args, cv, url):
             if cv.getWindowProperty(window, cv.WND_PROP_VISIBLE) < 1:
                 return 0
     except KeyboardInterrupt:
-        print("\n已停止预览。")
+        print("\nPreview stopped.")
         return 130
     except Exception:
-        print("显示或保存画面失败。请从 Mac 图形桌面的终端运行；只检查取流可加 --check。", file=sys.stderr)
+        print("Could not display or save the frame. Run from a desktop terminal, or use --check for a first-frame test.", file=sys.stderr)
         return 1
     finally:
         reader.close()
@@ -238,9 +238,9 @@ def run_comparison(args, cv, url):
     seen = None
     panel_width, image_height, header_height = 640, 360, 72
     try:
-        print("同一码流 {} 对照：左侧旧版自动线程，右侧新版单线程。".format(args.path), flush=True)
-        print("两侧分辨率、编码、TCP 传输相同；观察同一个动作到达哪一侧更早。", flush=True)
-        print("这里只比较画面先后，不把本地读帧耗时当作端到端延迟。", flush=True)
+        print("Comparing {}. Automatic decoding is on the left and one decoder thread is on the right.".format(args.path), flush=True)
+        print("Both views use the same resolution, codec and TCP transport. Compare when the same motion appears in each.", flush=True)
+        print("This comparison shows the relative timing of the two views.", flush=True)
         for reader in readers:
             reader.start()
         cv.namedWindow(window, cv.WINDOW_NORMAL)
@@ -254,10 +254,10 @@ def run_comparison(args, cv, url):
                 for index, (reader, snapshot) in enumerate(zip(readers, snapshots)):
                     frame, sequence, received_at, state, failure = snapshot
                     if failure:
-                        print("{}侧：{}".format("左" if index == 0 else "右", failure), file=sys.stderr)
+                        print("{} view: {}".format("Left" if index == 0 else "Right", failure), file=sys.stderr)
                         return 1
                     if frame is None and time.monotonic() - started > args.timeout * 2:
-                        print("对照等待首帧超时；可退出网页预览后再试，避免设备连接数限制。", file=sys.stderr)
+                        print("Timed out waiting for both views. Close other previews and retry if the camera limits concurrent streams.", file=sys.stderr)
                         return 1
                     panel = np.zeros((image_height + header_height, panel_width, 3), dtype=np.uint8)
                     label = "OLD: auto decoder threads" if index == 0 else "NEW: 1 decoder thread"
@@ -268,7 +268,7 @@ def run_comparison(args, cv, url):
                         detail = "{}  {}x{}  {:.1f}fps  threads={}".format(
                             info["codec"], width, height, info["fps"], info["threads"])
                         if index not in announced:
-                            print("{}侧已解码：{}".format("左" if index == 0 else "右", detail), flush=True)
+                            print("{} view decoded {}".format("Left" if index == 0 else "Right", detail), flush=True)
                             announced.add(index)
                         scale = min(panel_width / width, image_height / height)
                         resized = cv.resize(frame, (max(1, round(width * scale)), max(1, round(height * scale))))
@@ -290,7 +290,7 @@ def run_comparison(args, cv, url):
     except KeyboardInterrupt:
         return 130
     except Exception:
-        print("对照预览失败，请从 Mac 图形桌面的终端运行。", file=sys.stderr)
+        print("Comparison failed. Run it from a terminal in a graphical desktop session.", file=sys.stderr)
         return 1
     finally:
         for reader in readers:
@@ -309,7 +309,7 @@ def main(argv=None):
     try:
         import cv2
     except ImportError:
-        print("缺少依赖。请用虚拟环境执行：python -m pip install -r requirements.txt", file=sys.stderr)
+        print("Missing dependency. From the site working folder, run python -m pip install -r scripts/requirements.txt in the virtual environment.", file=sys.stderr)
         return 2
     cv2.setLogLevel(0)
     password = ""
@@ -317,15 +317,15 @@ def main(argv=None):
         password = os.environ.get("CAMERA_PASSWORD")
         if password is None:
             if not sys.stdin.isatty():
-                print("请在本地终端运行并输入相机密码；非交互调用可设置 CAMERA_PASSWORD。", file=sys.stderr)
+                print("Run in a local terminal to enter the device password, or supply CAMERA_PASSWORD for noninteractive use.", file=sys.stderr)
                 return 2
             try:
-                password = getpass.getpass("相机登录密码（输入不会显示）：")
+                password = getpass.getpass("Local camera password (input hidden): ")
             except (EOFError, KeyboardInterrupt):
-                print("\n已取消。", file=sys.stderr)
+                print("\nCancelled.", file=sys.stderr)
                 return 130
         if not password:
-            print("密码为空。无认证取流请显式使用 --no-auth。", file=sys.stderr)
+            print("Enter a device password, or use --no-auth for a stream configured for anonymous access.", file=sys.stderr)
             return 2
     url = make_url(args, password)
     return run_comparison(args, cv2, url) if args.compare else run(args, cv2, url)
