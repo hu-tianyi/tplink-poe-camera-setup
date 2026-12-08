@@ -1,0 +1,4 @@
+interface:
+  display_name: "四台 TP-Link PoE 相机接入新路由器"
+  short_description: "逐台识别四台相机的地址，设置 DHCP 保留，并核对四路实时画面与实际机位"
+  default_prompt: "用 $tplink-poe-camera-setup 带我把四台相机接到新路由器，记录每台的地址，并验证四路画面。"
